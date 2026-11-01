@@ -1,33 +1,36 @@
-# Pelispedia Latino Fix | Repositorio instalable CloudStream (experimental)
+# Pelispedia Latino Fix
 
-Este proyecto **prepara el enlace de repositorio automáticamente** después de compilar en GitHub Actions. No es una extensión funcional comprobada: faltan pruebas contra la página y contra el reproductor real.
+Extensión experimental de CloudStream para Android. No contiene vídeos, credenciales, anuncios propios ni analítica. Usa la API y los extractores de CloudStream.
 
-## Pasos para generar el enlace
+## Instalación
 
-1. Crea un repositorio **público** y vacío de GitHub llamado `PelispediaLatinoFix`.
-2. Sube **el contenido de este ZIP** (no el ZIP sin extraer) manteniendo las carpetas `.github`, `PelispediaLatinoFix` y los archivos de raíz.
-3. En GitHub entra a **Actions → Compilar y publicar repositorio CloudStream**. Ejecuta *Run workflow* si no se inició al hacer el primer commit.
-4. Si la acción termina en verde, el repositorio de CloudStream estará disponible como:
+Una compilación correcta publica este repositorio:
 
-   `https://raw.githubusercontent.com/TU_USUARIO/PelispediaLatinoFix/builds/repo.json`
+https://raw.githubusercontent.com/Lumina1724/PelispediaLatinoFix/builds/repo.json
 
-   Sustituye `TU_USUARIO` por tu nombre de usuario de GitHub. La acción escribe el enlace real en su resumen.
-5. En CloudStream: **Ajustes → Extensiones → Añadir repositorio**. Pega la URL publicada e instala la extensión.
+En CloudStream: Ajustes → Extensiones → Añadir repositorio. Pegar la URL e instalar PelispediaLatinoFix. Requiere una versión reciente de CloudStream; la compilación usa su biblioteca actual. El estado inicial es experimental (beta-only).
 
-### Qué hace realmente
+## Implementación
 
-- Mantiene el provider escrito en Kotlin, con búsqueda, episodios y búsqueda básica de reproductores embebidos.
-- Intenta delegar enlaces de Fastream en los extractores que soporte CloudStream.
-- No incluye contenido ni archivos multimedia.
-- **NO se ha comprobado** el HTML actual de Pelispedia, que los enlaces se extraigan, ni el audio latino, ni la reproducción real.
-- No se salta DRM, accesos ni protecciones de autenticación.
+- Catálogo de películas y series, búsqueda y categorías; paginación en portada.
+- Temporadas mediante el endpoint público action_select_season de ToroFilm.
+- Opciones de vídeo delimitadas por #aa-options, incluyendo carga diferida data-src.
+- Resolución de las páginas públicas trembed antes de delegar en los extractores de CloudStream.
+- Etiquetas Latino, Castellano y VOSE conservadas en los enlaces. Latino se procesa primero. La selección automática final depende de CloudStream.
+- Cada servidor falla independientemente; no se reenvían enlaces DRM.
 
-### Si falla la compilación
+Los idiomas se infieren de las etiquetas de la web: no se han inspeccionado pistas de audio. No se implementa inicio de sesión ni evasión de CAPTCHA, DRM u otras restricciones. La compatibilidad de cada servidor depende de CloudStream y del proveedor.
 
-Abre **Actions**, expande la etapa «Validar y compilar» y revisa el error específico. No agregues un repositorio a CloudStream si falla. El proceso **no publica archivos incompletos**.
+## Desarrollo
 
-### Para darlo por terminado
+JDK 17 y Android SDK 35:
 
-Tras construir, probar *Un trabajo maldito*, T1E1, y un episodio de otra serie, identificar qué devuelve la opción Latino, comprobar si devuelve enlaces, y validar en CloudStream. Solamente después marcarlo como estable.
+```
+python3 verificar-proyecto.py
+./gradlew testDebugUnitTest make makePluginsJson
+GITHUB_REPOSITORY=Lumina1724/PelispediaLatinoFix python3 preparar-publicacion.py
+```
 
-Referencia técnica: https://recloudstream.github.io/csdocs/devs/create-your-own-json-repository/
+Actions publica únicamente después de compilar y validar el ZIP .cs3 y su índice. La rama builds contiene el .cs3, plugins.json y repo.json; el artefacto de Actions contiene los mismos archivos. No hace falta una release para instalar por URL.
+
+Consulta [INVESTIGACION.md](INVESTIGACION.md) para los hallazgos y las pruebas pendientes. No se afirma compatibilidad ni reproducción real en Android sin comprobarlas.
