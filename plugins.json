@@ -1,0 +1,22 @@
+[
+  {
+    "fileHash": "sha256-e77cef130540cf155fe6f958c03aa4fe235a6380f6f955c19ebacfdb229b67db",
+    "apiVersion": 1,
+    "repositoryUrl": "https://github.com/Lumina1724/PelispediaLatinoFix",
+    "fileSize": 22137,
+    "status": 3,
+    "language": "es",
+    "authors": [
+      "Lumina1724"
+    ],
+    "tvTypes": [
+      "Movie",
+      "TvSeries"
+    ],
+    "version": 2,
+    "internalName": "PelispediaLatinoFix",
+    "description": "Pelispedia: latino, castellano y VOSE. Experimental, reproducción no verificada.",
+    "url": "https://raw.githubusercontent.com/Lumina1724/PelispediaLatinoFix/builds/PelispediaLatinoFix.cs3",
+    "name": "PelispediaLatinoFix"
+  }
+]
