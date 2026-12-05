@@ -79,12 +79,13 @@ class PelispediaLatinoProvider : MainAPI() {
             for (option in doc.select(".sel-temp a[data-season][data-post]")) {
                 val season = option.attr("data-season").toIntOrNull() ?: continue
                 if (season == initialSeason && all.isNotEmpty()) continue
-                val response = app.post("$mainUrl/wp-admin/admin-ajax.php", referer = url, timeout = 20,
-                    data = mapOf("action" to "action_select_season", "season" to season.toString(), "post" to option.attr("data-post")))
-                if (response.code !in 200..299) throw ErrorLoadingException("No se pudo cargar la temporada $season")
-                val found = episodes(Jsoup.parse(response.text, mainUrl), season)
-                if (found.isEmpty()) throw ErrorLoadingException("Temporada $season sin episodios accesibles")
-                all.addAll(found)
+                try {
+                    val response = app.post("$mainUrl/wp-admin/admin-ajax.php", referer = url, timeout = 20,
+                        data = mapOf("action" to "action_select_season", "season" to season.toString(), "post" to option.attr("data-post")))
+                    if (response.code !in 200..299) continue
+                    all.addAll(episodes(Jsoup.parse(response.text, mainUrl), season))
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { /* A missing season must not hide the others. */ }
             }
             if (all.isEmpty()) throw ErrorLoadingException("No se encontraron episodios")
             return newTvSeriesLoadResponse(title, url, TvType.TvSeries, all.distinctBy { it.data }.sortedWith(compareBy({ it.season }, { it.episode }))) {
@@ -135,3 +136,4 @@ class PelispediaLatinoProvider : MainAPI() {
         return count > 0
     }
 }
+
